@@ -1,0 +1,57 @@
+@startuml gestionInventarioPostres
+
+left to right direction
+skinparam actorStyle awesome
+
+actor "Administrador" as admin
+actor "Usuario Invitado" as invitado
+
+rectangle "Sistema de Gestión de Inventario - La Caja de Postres" {
+  ' Casos de uso para Administrador
+  usecase "Iniciar Sesión" as UC1
+  usecase "Gestionar Productos" as UC2
+  usecase "Registrar Movimientos" as UC3
+  usecase "Generar Reportes" as UC4
+  usecase "Gestionar Categorías" as UC5
+  usecase "Monitorear Stock" as UC6
+  usecase "Exportar PDF" as UC7
+  usecase "Gestionar Usuarios" as UC8
+  
+  ' Casos de uso para Usuario Invitado
+  usecase "Ver Productos" as UC9
+  usecase "Consultar Stock" as UC10
+  
+  ' Relaciones de inclusión y extensión
+  usecase "Autenticación" as UC11
+  usecase "Validar Permisos" as UC12
+  usecase "Notificación Stock Bajo" as UC13
+}
+
+' Relaciones principales Administrador
+admin --> UC1
+admin --> UC2
+admin --> UC3
+admin --> UC4
+admin --> UC5
+admin --> UC6
+admin --> UC7
+admin --> UC8
+
+' Relaciones principales Usuario Invitado
+invitado --> UC9
+invitado --> UC10
+
+' Relaciones de inclusión (include)
+UC1 ..> UC11 : include
+UC2 ..> UC12 : include
+UC3 ..> UC12 : include
+UC4 ..> UC12 : include
+UC5 ..> UC12 : include
+UC6 ..> UC12 : include
+UC7 ..> UC12 : include
+UC8 ..> UC12 : include
+
+' Relaciones de extensión (extend)
+UC6 ..> UC13 : extend
+
+@enduml

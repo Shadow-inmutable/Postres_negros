@@ -1,0 +1,131 @@
+@startuml gestionInventarioPostres
+
+class Usuario {
+  - id: int
+  - nombre: string
+  - email: string
+  - password: string
+  - created_at: timestamp
+  - updated_at: timestamp
+  + login(): boolean
+  + logout(): void
+}
+
+class Administrador {
+  - rol: string
+  + gestionarProductos(): void
+  + generarReportes(): void
+  + verEstadisticas(): void
+}
+
+class Producto {
+  - id: int
+  - nombre: string
+  - descripcion: text
+  - precio: decimal(8,2)
+  - stock: int
+  - unidad: string
+  - notas: text
+  - created_at: timestamp
+  - updated_at: timestamp
+  + actualizarStock(cantidad: int): boolean
+  + verificarStockBajo(): boolean
+  + calcularValorTotal(): decimal
+}
+
+class Movimiento {
+  - id: int
+  - tipo: string
+  - cantidad: int
+  - motivo: string
+  - fecha: date
+  - created_at: timestamp
+  - updated_at: timestamp
+  + registrarEntrada(): void
+  + registrarSalida(): void
+  + obtenerBalance(): int
+}
+
+class Categoria {
+  - id: int
+  - nombre: string
+  - descripcion: text
+  - created_at: timestamp
+  - updated_at: timestamp
+  + contarProductos(): int
+}
+
+class Reporte {
+  - id: int
+  - tipo: string
+  - fecha_inicio: date
+  - fecha_fin: date
+  - datos: json
+  - created_at: timestamp
+  + generarPDF(): void
+  + filtrarPorFecha(): array
+  + calcularTotales(): array
+}
+
+class Inventario {
+  - id: int
+  - producto_id: int
+  - stock_actual: int
+  - stock_minimo: int
+  - stock_maximo: int
+  - ubicacion: string
+  + verificarStock(): boolean
+  + alertaStockBajo(): boolean
+  + actualizarInventario(): void
+}
+
+class Proveedor {
+  - id: int
+  - nombre: string
+  - contacto: string
+  - telefono: string
+  - email: string
+  - direccion: text
+  + obtenerProductos(): array
+  + historialPedidos(): array
+}
+
+' Relaciones de Herencia '
+Usuario <|-- Administrador
+
+' Relaciones de Composición/Agregación '
+Inventario "1" *-- "1" Producto : controla
+Producto "1" o-- "*" Movimiento : registra
+Categoria "1" o-- "*" Producto : clasifica
+Proveedor "1" o-- "*" Producto : suministra
+
+' Relaciones de Asociación '
+Administrador "1" -- "*" Producto : gestiona
+Administrador "1" -- "*" Reporte : genera
+Movimiento "1" -- "*" Reporte : incluye
+Administrador "1" -- "*" Movimiento : autoriza
+
+' Notas adicionales '
+note top of Producto
+  Gestiona postres como:
+  pasteles, galletas, 
+  postres individuales
+end note
+
+note right of Movimiento
+  Tipos de movimiento:
+  - entrada (compra/producción)
+  - salida (venta/consumo)
+  - ajuste (inventario)
+end note
+
+note left of Reporte
+  Tipos de reportes:
+  - Inventario actual
+  - Movimientos por período
+  - Productos más vendidos
+  - Stock bajo
+  - Valor del inventario
+end note
+
+@enduml
